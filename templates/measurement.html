@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}測定一覧{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ measurement.school.name }} / {{ measurement.club.name }}</h1>
+  <p class="muted">測定日時：{{ measurement.measured_at.strftime("%Y-%m-%d %H:%M") }}</p>
+
+  <form method="get" class="filter-row no-print">
+    <label>
+      学年
+      <select name="grade">
+        <option value="">すべて</option>
+        {% for grade in grades %}
+          <option value="{{ grade }}" {% if grade == selected_grade %}selected{% endif %}>{{ grade }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">絞り込む</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>学年</th><th>氏名</th><th>レポート</th></tr>
+    </thead>
+    <tbody>
+      {% for r in responses %}
+      <tr>
+        <td>{{ r.grade }}</td>
+        <td>{{ r.student_name }}</td>
+        <td><a class="button-link" href="{{ url_for('report', response_id=r.id) }}">表示</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

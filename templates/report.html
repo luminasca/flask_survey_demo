@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}個人評価レポート{% endblock %}
+{% block content %}
+<div class="report">
+  <div class="report-head">
+    <div>
+      <div class="eyebrow">PERSONAL REPORT</div>
+      <h1>{{ response.student_name }} さん</h1>
+      <p>{{ measurement.school.name }} / {{ measurement.club.name }} / {{ response.grade }}</p>
+    </div>
+    <button class="no-print" onclick="window.print()">印刷 / PDF保存</button>
+  </div>
+
+  <section class="summary-grid">
+    <div class="metric">
+      <span>プロットA</span>
+      <strong>{{ scores.plot_a.x }} / {{ scores.plot_a.y }}</strong>
+      <small>{{ pattern_a }}</small>
+    </div>
+    <div class="metric">
+      <span>プロットB</span>
+      <strong>{{ scores.plot_b.x }} / {{ scores.plot_b.y }}</strong>
+      <small>{{ pattern_b }}</small>
+    </div>
+    <div class="metric">
+      <span>比較</span>
+      <strong class="pattern">本人 vs チーム</strong>
+      <small>両グラフにチーム平均を表示</small>
+    </div>
+  </section>
+
+  <section class="chart-grid">
+    <div class="card print-card">
+      <h2>2軸プロット A</h2>
+      <p class="muted">デモ仮定：Q1–Q12 × Q13–Q24</p>
+      <div class="chart-wrap"><canvas id="scatterA"></canvas></div>
+    </div>
+
+    <div class="card print-card">
+      <h2>2軸プロット B</h2>
+      <p class="muted">デモ仮定：Q25–Q36 × Q37–Q48</p>
+      <div class="chart-wrap"><canvas id="scatterB"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card print-card">
+    <h2>質問別評価</h2>
+    <table class="compact">
+      <thead>
+        <tr><th>質問</th><th>回答</th><th>判定</th></tr>
+      </thead>
+      <tbody>
+        {% for row in question_rows %}
+        <tr>
+          <td>{{ row.question }}</td>
+          <td>{{ row.score }}</td>
+          <td>{{ row.evaluation }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+function scatter(canvasId, title, studentX, studentY, teamX, teamY) {
+  new Chart(document.getElementById(canvasId), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: '本人',
+          data: [{x: studentX, y: studentY}],
+          pointRadius: 8
+        },
+        {
+          label: 'チーム平均',
+          data: [{x: teamX, y: teamY}],
+          pointRadius: 8
+        }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: title }
+      },
+      scales: {
+        x: { min: 1, max: 5, title: { display: true, text: 'X軸' } },
+        y: { min: 1, max: 5, title: { display: true, text: 'Y軸' } }
+      }
+    }
+  });
+}
+
+scatter(
+  'scatterA', 'Plot A',
+  {{ scores.plot_a.x }}, {{ scores.plot_a.y }},
+  {{ team_scores.plot_a.x }}, {{ team_scores.plot_a.y }}
+);
+
+scatter(
+  'scatterB', 'Plot B',
+  {{ scores.plot_b.x }}, {{ scores.plot_b.y }},
+  {{ team_scores.plot_b.x }}, {{ team_scores.plot_b.y }}
+);
+</script>
+{% endblock %}

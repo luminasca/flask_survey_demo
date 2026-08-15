@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}CSVアップロード{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>アンケートCSVアップロード</h1>
+  <p class="muted">学校名・部活名を付与して、1回分の測定データとして保存します。</p>
+
+  <form method="post" action="{{ url_for('upload_csv') }}" enctype="multipart/form-data" class="form-grid">
+    <label>
+      学校名
+      <input name="school_name" list="school-list" placeholder="例：○○高等学校" required>
+      <datalist id="school-list">
+        {% for school in schools %}
+          <option value="{{ school.name }}">
+        {% endfor %}
+      </datalist>
+    </label>
+
+    <label>
+      部活名
+      <input name="club_name" placeholder="例：サッカー部" required>
+    </label>
+
+    <label class="full">
+      CSV
+      <input type="file" name="csv_file" accept=".csv,text/csv" required>
+    </label>
+
+    <button type="submit">CSVを取り込む</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>登録済み測定</h2>
+  {% if measurements %}
+    <table>
+      <thead>
+        <tr><th>学校</th><th>部活</th><th>測定日時</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for m in measurements %}
+        <tr>
+          <td>{{ m.school.name }}</td>
+          <td>{{ m.club.name }}</td>
+          <td>{{ m.measured_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td><a class="button-link" href="{{ url_for('measurement', measurement_id=m.id) }}">開く</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">まだデータがありません。sample.csv を取り込んでください。</p>
+  {% endif %}
+</section>
+{% endblock %}
